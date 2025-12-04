@@ -50,11 +50,12 @@ CREATE TABLE `picture`
 
 CREATE TABLE `log`
 (
-    `_id`        INT         NOT NULL DEFAULT AUTO_INCREMENT,
+    `_id`        INT         NOT NULL AUTO_INCREMENT,
     `uuid`       CHAR(36)    NOT NULL,
-    `created_at` DATE        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `created_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `log`        VARCHAR(30) NOT NULL,
-    `value`      TEXT        NOT NULL
+    `value`      TEXT        NOT NULL,
+    PRIMARY KEY (`_id`)
 );
 
 CREATE TABLE `frame`
@@ -63,8 +64,8 @@ CREATE TABLE `frame`
     `frame_url`    VARCHAR(255) NULL,
     `is_shareable` BOOLEAN      NOT NULL DEFAULT TRUE,
     `used_count`   INT          NOT NULL DEFAULT 0,
-    `created_by`   VARCHAR(36)  NOT NULL DEFAULT "sysadmin",
-    `created_at`   DATE         NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `created_by`   VARCHAR(36)  NOT NULL DEFAULT 'sysadmin',
+    `created_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE `management`
@@ -73,8 +74,9 @@ CREATE TABLE `management`
     `is_alive`    BOOLEAN  NOT NULL DEFAULT TRUE,
     `max_index`   INT      NOT NULL,
     `print_count` INT      NOT NULL DEFAULT 0,
-    `created_at`  DATE     NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
 ```
 
 ---
@@ -88,14 +90,12 @@ ALTER TABLE `video`
 ALTER TABLE `picture`
     ADD CONSTRAINT `PK_PICTURE` PRIMARY KEY (`index`, `uuid`);
 
-ALTER TABLE `log`
-    ADD CONSTRAINT `PK_LOG` PRIMARY KEY (`_id`);
-
 ALTER TABLE `frame`
     ADD CONSTRAINT `PK_FRAME` PRIMARY KEY (`frame_type`);
 
 ALTER TABLE `management`
     ADD CONSTRAINT `PK_MANAGEMENT` PRIMARY KEY (`uuid`);
+
 ```
 
 ---
@@ -104,12 +104,8 @@ ALTER TABLE `management`
 
 ```mysql
 ALTER TABLE `video`
-    ADD CONSTRAINT `FK_picture_TO_video_1` FOREIGN KEY (`index`)
-        REFERENCES `picture` (`index`);
-
-ALTER TABLE `video`
-    ADD CONSTRAINT `FK_picture_TO_video_2` FOREIGN KEY (`uuid`)
-        REFERENCES `picture` (`uuid`);
+    ADD CONSTRAINT `FK_picture_TO_video_1` FOREIGN KEY (`index`, `uuid`)
+        REFERENCES `picture` (`index`, `uuid`);
 
 ALTER TABLE `picture`
     ADD CONSTRAINT `FK_management_TO_picture` FOREIGN KEY (`uuid`)
